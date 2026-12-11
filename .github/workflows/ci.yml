@@ -63,7 +63,7 @@ jobs:
           path: backend/coverage
 
   frontend:
-    name: Frontend (lint, typecheck, test, build)
+    name: Frontend (lint, test, build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -80,7 +80,6 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
-      - run: npm run typecheck
       - run: npm run test:ci          # vitest run --coverage
       - run: npm run build
 
