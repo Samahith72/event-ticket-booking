@@ -1,0 +1,13 @@
+
+# <type>(<scope>): <short summary, imperative, max ~72 chars>
+#
+# Types: feat | fix | test | refactor | chore | ci | docs | style
+# TDD:   test: (red)  ->  feat: (green)  ->  refactor:
+#
+# Body: what and why (not how). Mention how AI helped, if it did.
+#
+#
+# If AI helped with this commit, keep TWO empty lines above and uncomment:
+# Co-authored-by: Claude <noreply@anthropic.com>
+#
+# Enable this template once:  git config commit.template .gitmessage

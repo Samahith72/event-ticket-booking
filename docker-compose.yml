@@ -1,0 +1,12 @@
+# Local MongoDB for development and tests
+services:
+  mongodb:
+    image: mongo:8
+    container_name: ticket-booking-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  mongo-data:
