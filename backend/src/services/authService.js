@@ -40,4 +40,6 @@ async function register({ name, email, password }) {
     }
   }
 
+  
+
 module.exports = { register };

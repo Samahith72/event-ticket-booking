@@ -47,4 +47,40 @@ describe('POST /api/auth/register', () => {
       error: { message: 'An account with this email already exists' },
     });
   });
+
+  it('returns 400 with a message for every missing field', async () => {
+    const response = await register({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.message).toBe('Validation failed');
+    expect(response.body.error.details).toEqual([
+      { field: 'name', message: 'Name is required' },
+      { field: 'email', message: 'Email is required' },
+      { field: 'password', message: 'Password is required' },
+    ]);
+  });
+
+  it('returns 400 for an invalid email, short name and short password', async () => {
+    const response = await register({ name: 'A', email: 'not-an-email', password: 'short' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([
+      { field: 'name', message: 'Name must be at least 2 characters' },
+      { field: 'email', message: 'Email must be a valid email address' },
+      { field: 'password', message: 'Password must be at least 8 characters' },
+    ]);
+  });
+
+  it('rejects MongoDB operators sent instead of text (NoSQL injection)', async () => {
+    const response = await register({ ...validUser, email: { $ne: null } });
+
+    expect(response.status).toBe(400);
+  });
+
+  it('never lets a user make themselves admin on sign-up', async () => {
+    const response = await register({ ...validUser, role: 'admin' });
+
+    expect(response.status).toBe(201);
+    expect(response.body.user.role).toBe('user');
+  });
 });
