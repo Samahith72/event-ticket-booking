@@ -1,5 +1,6 @@
 const express = require('express');
 const { isDBConnected } = require('./config/db');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
 
@@ -14,4 +15,6 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', database: 'up' });
 });
 
+app.use(notFound);
+app.use(errorHandler);
 module.exports = app;
