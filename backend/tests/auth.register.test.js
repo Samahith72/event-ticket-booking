@@ -36,4 +36,15 @@ describe('POST /api/auth/register', () => {
     expect(saved.passwordHash).not.toBe(validUser.password);
     expect(saved.password).toBeUndefined();
   });
+
+  it('rejects a second account with the same email (409)', async () => {
+    await register(validUser);
+
+    const response = await register({ ...validUser, name: 'Someone Else' });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      error: { message: 'An account with this email already exists' },
+    });
+  });
 });
