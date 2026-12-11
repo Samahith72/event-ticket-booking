@@ -1,6 +1,7 @@
 const express = require('express');
 const { isDBConnected } = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -14,7 +15,7 @@ app.get('/api/health', (req, res) => {
   }
   res.json({ status: 'ok', database: 'up' });
 });
-
+app.use('/api/auth', authRoutes);
 app.use(notFound);
 app.use(errorHandler);
 module.exports = app;
