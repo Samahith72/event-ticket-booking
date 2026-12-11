@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const { connectDB, disconnectDB } = require('../../src/config/db');
 
-const TEST_DB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/tickets_test';
+const TEST_DB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/tickets_test';
 
 async function connectTestDB() {
   // Safety net: never wipe a database that isn't meant for tests
