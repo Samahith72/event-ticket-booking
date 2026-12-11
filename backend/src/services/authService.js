@@ -4,6 +4,12 @@ const User = require('../models/User');
 
 const SALT_ROUNDS = 10;
 const TOKEN_LIFETIME = '1d';
+const AppError = require('../utils/AppError');
+const MONGO_DUPLICATE_KEY = 11000;
+
+function duplicateEmailError() {
+  return new AppError(409, 'An account with this email already exists');
+}
 
 /** The only user fields we ever send to clients (never the password hash). */
 function toPublicUser(user) {
@@ -19,12 +25,19 @@ function signToken(user) {
 }
 
 async function register({ name, email, password }) {
-  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-
-  // Role is never taken from the request: everyone who signs up is a normal user
-  const user = await User.create({ name, email, passwordHash });
-
-  return { user: toPublicUser(user), token: signToken(user) };
-}
+    if (await User.exists({ email })) throw duplicateEmailError();
+  
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  
+    try {
+      // Role is never taken from the request: everyone who signs up is a normal user
+      const user = await User.create({ name, email, passwordHash });
+      return { user: toPublicUser(user), token: signToken(user) };
+    } catch (error) {
+      // Two sign-ups with the same email at the same moment: the unique index catches it
+      if (error.code === MONGO_DUPLICATE_KEY) throw duplicateEmailError();
+      throw error;
+    }
+  }
 
 module.exports = { register };
