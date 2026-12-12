@@ -5,15 +5,19 @@
   "main": "src/server.js",
   "private": true,
   "scripts": {
+    "create-admin": "node scripts/create-admin.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "lint": "eslint .",
-    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js",
+    "test": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --runInBand",
     "test:ci": "node --experimental-vm-modules --no-warnings=ExperimentalWarning node_modules/jest/bin/jest.js --coverage --runInBand"
   },
   "jest": {
     "testEnvironment": "node",
     "testTimeout": 15000,
+    "setupFiles": [
+      "<rootDir>/tests/setup-env.js"
+    ],
     "collectCoverageFrom": [
       "src/**/*.js",
       "!src/server.js"
@@ -25,9 +29,15 @@
     ]
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.1.0",
-    "mongoose": "^9.13.4"
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
