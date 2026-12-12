@@ -20,4 +20,9 @@ const registerSchema = z.object({
     .max(72, { error: 'Password must be at most 72 characters' }),
 });
 
-module.exports = { registerSchema };
+const loginSchema = z.object({
+    email,
+    password: z.string({ error: 'Password is required' }).min(1, { error: 'Password is required' }),
+  });
+  
+module.exports = { registerSchema, loginSchema };

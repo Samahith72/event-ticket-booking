@@ -38,8 +38,16 @@ async function register({ name, email, password }) {
       if (error.code === MONGO_DUPLICATE_KEY) throw duplicateEmailError();
       throw error;
     }
-  }
+}
 
+async function login({ email, password }) {
+    const user = await User.findOne({ email }).select('+passwordHash');
+    const passwordMatches = user !== null && (await bcrypt.compare(password, user.passwordHash));
   
-
-module.exports = { register };
+    // Same message for "no such user" and "wrong password", so attackers can't probe emails
+    if (!passwordMatches) throw new AppError(401, 'Invalid email or password');
+  
+    return { user: toPublicUser(user), token: signToken(user) };
+  }
+  
+  module.exports = { register, login };
