@@ -16,6 +16,8 @@ function hashPassword(password) {
   }
 
 /** The only user fields we ever send to clients (never the password hash). */
+// Queries use { $eq: value } so a value can never be interpreted as a MongoDB
+// operator, even if a caller skips request validation (defence in depth).
 function toPublicUser(user) {
   return { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
 }
@@ -29,7 +31,7 @@ function signToken(user) {
 }
 
 async function register({ name, email, password }) {
-    if (await User.exists({ email })) throw duplicateEmailError();
+    if (await User.exists({ email: { $eq: email } })) throw duplicateEmailError();
   
     const passwordHash = await hashPassword(password);
   
@@ -45,7 +47,8 @@ async function register({ name, email, password }) {
 }
 
 async function login({ email, password }) {
-    const user = await User.findOne({ email }).select('+passwordHash');
+    const user = await User.findOne({ email: { $eq: email } }).select('+passwordHash');
+    
     const passwordMatches = user !== null && (await bcrypt.compare(password, user.passwordHash));
   
     // Same message for "no such user" and "wrong password", so attackers can't probe emails
