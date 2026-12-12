@@ -11,6 +11,10 @@ function duplicateEmailError() {
   return new AppError(409, 'An account with this email already exists');
 }
 
+function hashPassword(password) {
+    return bcrypt.hash(password, SALT_ROUNDS);
+  }
+
 /** The only user fields we ever send to clients (never the password hash). */
 function toPublicUser(user) {
   return { id: user._id.toString(), name: user.name, email: user.email, role: user.role };
@@ -27,7 +31,7 @@ function signToken(user) {
 async function register({ name, email, password }) {
     if (await User.exists({ email })) throw duplicateEmailError();
   
-    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    const passwordHash = await hashPassword(password);
   
     try {
       // Role is never taken from the request: everyone who signs up is a normal user
@@ -50,4 +54,4 @@ async function login({ email, password }) {
     return { user: toPublicUser(user), token: signToken(user) };
   }
   
-  module.exports = { register, login };
+  module.exports = { register, login, hashPassword };

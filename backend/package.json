@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "private": true,
   "scripts": {
+    "create-admin": "node scripts/create-admin.js",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "lint": "eslint .",
